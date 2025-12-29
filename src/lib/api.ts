@@ -20,6 +20,38 @@ export async function submitReview(data: { rating: number; comment: string; emai
     }
 }
 
+export async function getReviews(status?: string) {
+    let query = supabase
+        .from('reviews')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (status && status !== 'all') {
+        query = query.eq('status', status);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+        console.error('Error fetching reviews:', error);
+        throw new Error('Failed to fetch reviews');
+    }
+
+    return data;
+}
+
+export async function updateReviewStatus(id: string, status: 'approved' | 'rejected' | 'pending') {
+    const { error } = await supabase
+        .from('reviews')
+        .update({ status })
+        .eq('id', id);
+
+    if (error) {
+        console.error('Error updating review status:', error);
+        throw new Error('Failed to update review status');
+    }
+}
+
 export async function createProduct(data: any) {
     const { error } = await supabase.from('products').insert(data);
 
